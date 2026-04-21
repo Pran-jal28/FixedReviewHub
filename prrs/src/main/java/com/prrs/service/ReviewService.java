@@ -29,10 +29,8 @@ public class ReviewService {
         review.setSubmittedDate(LocalDateTime.now());
         review.setStatus("Pending");
 
-
         Product product = productRepository.findById(review.getProduct().getProductId())
                 .orElseThrow(() -> new RuntimeException("Product not found"));
-
 
         User user = userRepository.findById(review.getUser().getUserId())
                 .orElseThrow(() -> new RuntimeException("User not found"));
@@ -40,27 +38,7 @@ public class ReviewService {
         review.setProduct(product);
         review.setUser(user);
 
-
-        Review savedReview = reviewRepository.save(review);
-
-
-        List<Review> reviews = reviewRepository.findByProduct_ProductId(product.getProductId());
-
-        double avg = reviews.stream()
-                .filter(r -> "Approved".equals(r.getStatus()))
-                .mapToDouble(Review::getRating)
-                .average()
-                .orElse(0.0);
-
-        product.setRating(avg);
-        int approvedCount = (int) reviews.stream()
-                .filter(r -> "Approved".equals(r.getStatus()))
-                .count();
-        product.setTotalReviews(approvedCount);
-
-        productRepository.save(product);
-
-        return savedReview;
+        return reviewRepository.save(review);
     }
 
     public List<Review> getAllReviews() {
@@ -68,7 +46,7 @@ public class ReviewService {
     }
 
     public List<Review> getReviewsByProduct(Long productId) {
-        return reviewRepository.findByProduct_ProductId(productId);
+        return reviewRepository.findByProduct_ProductIdAndStatus(productId, "Approved");
     }
 
     public List<Review> getReviewsByUser(Long userId) {
@@ -84,19 +62,18 @@ public class ReviewService {
 
         Review updated = reviewRepository.save(review);
 
-
         Product product = updated.getProduct();
 
-        List<Review> reviews = reviewRepository.findByProduct_ProductId(product.getProductId());
+        List<Review> approvedReviews =
+                reviewRepository.findByProduct_ProductIdAndStatus(product.getProductId(), "Approved");
 
-        double avg = reviews.stream()
-                .filter(r -> "Approved".equals(r.getStatus()))
+        double avg = approvedReviews.stream()
                 .mapToDouble(Review::getRating)
                 .average()
                 .orElse(0.0);
 
         product.setRating(avg);
-        product.setTotalReviews(reviews.size());
+        product.setTotalReviews(approvedReviews.size());
 
         productRepository.save(product);
 

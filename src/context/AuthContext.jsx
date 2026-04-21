@@ -8,29 +8,42 @@ export const AuthProvider = ({ children }) => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const initAuth = () => {
-      const currentUser = authService.getCurrentUser();
-      if (currentUser) {
-        setUser(currentUser);
-      }
-      setLoading(false);
-    };
-    initAuth();
+    const currentUser = authService.getCurrentUser();
+    if (currentUser) {
+      setUser(currentUser);
+    }
+    setLoading(false);
   }, []);
 
   const login = async (credentials) => {
     const response = await authService.login(credentials);
+
+    const fixedUser = {
+      id: response.user.id,
+      email: response.user.email,
+      name: response.user.name || response.user.email.split('@')[0]
+    };
+
     localStorage.setItem('accessToken', response.token);
-    localStorage.setItem('user', JSON.stringify(response.user));
-    setUser(response.user);
+    localStorage.setItem('user', JSON.stringify(fixedUser));
+
+    setUser(fixedUser);
     return response;
   };
 
   const register = async (userData) => {
     const response = await authService.register(userData);
+
+    const fixedUser = {
+      id: response.user.id,
+      email: response.user.email,
+      name: response.user.name || response.user.email.split('@')[0]
+    };
+
     localStorage.setItem('accessToken', response.token);
-    localStorage.setItem('user', JSON.stringify(response.user));
-    setUser(response.user);
+    localStorage.setItem('user', JSON.stringify(fixedUser));
+
+    setUser(fixedUser);
     return response;
   };
 
@@ -51,7 +64,7 @@ export const AuthProvider = ({ children }) => {
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600"></div>
+        Loading...
       </div>
     );
   }

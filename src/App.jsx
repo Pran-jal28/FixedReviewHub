@@ -1,15 +1,14 @@
+import AdminReviews from './pages/AdminReviews';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import ProtectedRoute from './components/ProtectedRoute';
 
-// Pages
 import Home from './pages/Home';
 import ProductDetails from './pages/ProductDetails';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import CategoryPage from './pages/CategoryPage';
 
-// Components
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 
@@ -26,13 +25,16 @@ function App() {
               <Route path="/category/:category" element={<CategoryPage />} />
               <Route path="/login" element={<Login />} />
               <Route path="/register" element={<Register />} />
-              <Route 
-                path="/profile" 
+
+              <Route path="/admin/reviews" element={<AdminReviews />} />
+
+              <Route
+                path="/profile"
                 element={
                   <ProtectedRoute>
                     <div className="p-8 text-center">Profile Page (Protected)</div>
                   </ProtectedRoute>
-                } 
+                }
               />
             </Routes>
           </main>
