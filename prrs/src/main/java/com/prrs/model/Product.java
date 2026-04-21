@@ -17,6 +17,9 @@ public class Product {
     private double price;
     private Double rating = 0.0;
     private Integer totalReviews = 0;
+    private String image;
+    public String getImage() { return image; }
+    public void setImage(String image) { this.image = image; }
 
     // Getters & Setters
     public Long getProductId() { return productId; }
